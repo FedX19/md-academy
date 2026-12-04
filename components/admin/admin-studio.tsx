@@ -416,7 +416,7 @@ export function AdminStudio(){
   },status==="active"?"Member assigned. They can enter Academy through UniteHQ.":"Coach access revoked.");
  }
 
- if(access==="loading")return <main className="studio-gate"><Image src="/brand/md-academy-app-icon.svg" alt="MD Academy" width={128} height={128} priority/><LoaderCircle size={29}/><h1>Opening Academy Admin Studio</h1><p>Verifying your permissions…</p></main>;
+ if(access==="loading")return <main className="studio-gate"><Image src="/brand/md-academy-logo.svg" alt="MD Academy" width={155} height={128} priority/><LoaderCircle size={29}/><h1>Opening Academy Admin Studio</h1><p>Verifying your permissions…</p></main>;
  if(access==="denied")return <main className="studio-gate">
   <LockKeyhole size={38}/><h1>Administrator access required</h1>
   <p>{error||"This workspace is reserved for assigned MD Academy administrators and course editors."}</p>
@@ -425,7 +425,7 @@ export function AdminStudio(){
 
  return <div className="studio-app">
   <aside className="studio-sidebar">
-   <Link className="studio-brand" href="/admin"><Image alt="MD Academy" src="/brand/md-academy-app-icon.svg" width={144} height={144} priority/></Link>
+   <Link className="studio-brand" href="/admin"><Image alt="MD Academy" src="/brand/md-academy-logo.svg" width={394} height={325} priority/></Link>
    <div className="studio-nav-heading">ACADEMY MANAGEMENT</div>
    <nav aria-label="Admin navigation">
     <button className={view==="overview"?"active":""} type="button" onClick={exitToOverview}><LayoutDashboard size={18}/> Overview</button>
@@ -442,11 +442,10 @@ export function AdminStudio(){
   </aside>
   <div className="studio-main">
    <header className="studio-topbar">
-    <Image className="academy-studio-header-icon" src="/brand/md-academy-app-icon.svg" alt="" width={36} height={36} priority />
     <div className="studio-topbar-breadcrumb">MODERN DAY COACH <span>/</span> <strong>ACADEMY ADMIN STUDIO</strong></div>
     <Link className="studio-mobile-brand" href="/admin" aria-label="MD Academy Admin Studio"
       onClick={event=>{if(view!=="overview"){event.preventDefault();exitToOverview();window.scrollTo({top:0,behavior:"smooth"});}}}>
-      <Image src="/brand/md-academy-app-icon.svg" alt="MD Academy" width={56} height={56} priority/>
+      <Image src="/brand/md-academy-logo.svg" alt="MD Academy" width={394} height={325} priority/>
     </Link>
     <div className="studio-topbar-actions"><a className="studio-return-link" href="https://app.unite-hq.com/platform"><ArrowLeft size={16}/> Back to UniteHQ</a><span className="studio-user-role">{viewer?.publisher?"Administrator":"MDC Staff Coach / Editor"}</span><button type="button" onClick={()=>void signOut()}>Sign out</button></div>
     <a className="studio-mobile-return" href="https://app.unite-hq.com/platform"><ArrowLeft size={16}/> UniteHQ</a>
