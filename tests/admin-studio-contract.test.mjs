@@ -20,3 +20,19 @@ test("upload goes from browser to Supabase private storage",()=>{
  assert.match(ui,/md-academy-private|reservation\.bucket/);
  assert.match(ui,/readOnly/);
 });
+
+test("administrators edit published courses in place and can delete a course", async () => {
+ const { readFile } = await import("node:fs/promises");
+ const ui = await readFile(new URL("../components/admin/admin-studio.tsx", import.meta.url), "utf8");
+ const api = await readFile(new URL("../app/api/academy/admin/courses/route.ts", import.meta.url), "utf8");
+ // A published course is only locked for people who are not administrators.
+ assert.match(ui, /const liveEditing=isLive&&viewer\?\.publisher===true;/);
+ assert.match(ui, /const readOnly=selectedCourse\?\.status==="archived"\|\|\(isLive&&!liveEditing\);/);
+ assert.doesNotMatch(ui, /readOnly=selectedCourse\?\.status==="published"/);
+ // The builder button never silently does nothing.
+ assert.match(ui, /function openBuilder\(\)/);
+ assert.doesNotMatch(ui, /else exitToOverview\(\);\}\}/);
+ // Deleting a course is an administrator-only server action.
+ assert.match(api, /export async function DELETE/);
+ assert.match(api, /if \(!user\?\.publisher\) return fail\("Only an Academy administrator can delete a course\."/);
+});

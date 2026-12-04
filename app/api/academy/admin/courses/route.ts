@@ -44,3 +44,20 @@ export async function PATCH(request: Request) {
   if (error) return fail("Course could not be updated.", 503);
   return data ? Response.json({ course: data }, { headers: privateHeaders }) : fail("Course unavailable or locked.", 404);
 }
+
+// Administrators only. Row-level security repeats the check and refuses a
+// course that has issued certificates, so those stay verifiable.
+export async function DELETE(request: Request) {
+  const user = await authenticateAcademy(request);
+  if (!user?.publisher) return fail("Only an Academy administrator can delete a course.", 403);
+  const body = await parseSmallJson(request);
+  if (!body || !isUuid(body.id)) return fail("Invalid course.", 400);
+  const { data, error } = await user.client.from("academy_courses")
+    .delete().eq("id", body.id).select("id").maybeSingle();
+  if (error) return fail("Course could not be deleted.", 503);
+  if (data) return Response.json({ deleted: true }, { headers: privateHeaders });
+  const { count } = await user.client.from("academy_certificates")
+    .select("id", { count: "exact", head: true }).eq("course_id", body.id);
+  return count ? fail("This course has issued certificates and cannot be deleted.", 409)
+    : fail("Course unavailable.", 404);
+}
