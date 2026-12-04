@@ -27,3 +27,8 @@ test("HEVC/AV1 MP4 upload is rejected before saving to private Storage",()=>{
  assert.match(admin,/encoding==="av1"/);
  assert.match(admin,/contentType:mime,upsert:false/);
 });
+test("course card artwork sits flush at the top of every card in a row",()=>{
+ const css=read("app/globals.css");
+ assert.match(css,/\.academy-course-card\{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;/);
+ assert.doesNotMatch(css,/\.academy-course-card\{display:block;/);
+});
