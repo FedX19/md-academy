@@ -119,7 +119,10 @@ export function AdminStudio(){
  const selectedCourse=useMemo(()=>courses.find(course=>course.id===courseId)??null,[courses,courseId]);
  const selectedModule=selectedCourse?.academy_modules?.find(module=>module.id===moduleId)??null;
  const selectedLesson=selectedModule?.academy_lessons?.find(lesson=>lesson.id===lessonId)??null;
- const readOnly=selectedCourse?.status==="published"||selectedCourse?.status==="archived";
+ // Administrators edit a published course in place; staff editors and archived courses stay locked.
+ const isLive=selectedCourse?.status==="published";
+ const liveEditing=isLive&&viewer?.publisher===true;
+ const readOnly=selectedCourse?.status==="archived"||(isLive&&!liveEditing);
  const publishedCourses=courses.filter(course=>course.status==="published");
  const continueBuilding=courses.find(course=>course.status==="draft")??courses.find(course=>course.status==="review")??null;
 
@@ -142,8 +145,7 @@ export function AdminStudio(){
   if(target==="overview")exitToOverview();
   else if(target==="coaches")showCoaches();
   else if(target==="client"){setView("client");setError("");setNotice("");}
-  else if(selectedCourse){setView("curriculum");setMobileOutlineOpen(true);}
-  else exitToOverview();
+  else{setMobileOutlineOpen(true);openBuilder();}
   window.scrollTo({top:0,behavior:"smooth"});
  }
 
@@ -262,8 +264,8 @@ export function AdminStudio(){
   },"Course is marked for review. It is not visible to learners.");
  }
  async function publishCourse(){
-  if(!selectedCourse||!viewer?.publisher||readOnly)return;
-  if(!window.confirm("Publish this course for "+audienceNames[courseDraft.audience]+"? Eligible members will receive access automatically. Curriculum will be locked after publishing."))return;
+  if(!selectedCourse||!viewer?.publisher||readOnly||isLive)return;
+  if(!window.confirm("Publish this course for "+audienceNames[courseDraft.audience]+"? Eligible members will receive access automatically. Staff editors can no longer change it after publishing; administrators still can."))return;
   await run(async()=>{
    await academyRequest("/api/academy/admin/publish",{method:"POST",body:JSON.stringify({courseId:selectedCourse.id,audience:courseDraft.audience})});
    await reload();
@@ -320,6 +322,23 @@ export function AdminStudio(){
    else setLessonId(null);
    await reload();
   },kind==="module"?"Module removed.":"Lesson removed.");
+ }
+ async function deleteCourse(){
+  if(!selectedCourse||!viewer?.publisher)return;
+  const course=selectedCourse;
+  if(!window.confirm("Delete \""+course.title+"\" and all of its modules, lessons and quizzes?"+(course.status==="published"?" Members lose access to it and any progress in it.":"")+" This cannot be undone."))return;
+  await run(async()=>{
+   await academyRequest("/api/academy/admin/courses",{method:"DELETE",body:JSON.stringify({id:course.id})});
+   setView("overview");setCourseId(null);setModuleId(null);setLessonId(null);setMobileOutlineOpen(true);
+   await reload();
+  },"Course deleted.");
+ }
+ function openBuilder(){
+  if(selectedCourse){setView("curriculum");return;}
+  const only=courses.length===1?courses[0]:null;
+  if(only){openCourse(only);return;}
+  exitToOverview();
+  setNotice(courses.length?"Choose a course below to open it in the Curriculum Builder.":"Create a course to start building.");
  }
  async function uploadVideo(){
   if(!selectedCourse||!selectedLesson||readOnly||selectedLesson.lesson_type!=="video"||!uploadFile)return;
@@ -410,7 +429,7 @@ export function AdminStudio(){
    <div className="studio-nav-heading">ACADEMY MANAGEMENT</div>
    <nav aria-label="Admin navigation">
     <button className={view==="overview"?"active":""} type="button" onClick={exitToOverview}><LayoutDashboard size={18}/> Overview</button>
-    <button className={view==="curriculum"?"active":""} type="button" onClick={()=>{if(selectedCourse){setView("curriculum");}else exitToOverview();}}><BookOpen size={18}/> Curriculum Builder</button>
+    <button className={view==="curriculum"?"active":""} type="button" onClick={openBuilder}><BookOpen size={18}/> Curriculum Builder</button>
      <button className={view==="client"?"active":""} type="button" onClick={()=>{setView("client");setError("");setNotice("");}}><GraduationCap size={18}/> View as Client</button>
     {viewer?.publisher?<button className={view==="coaches"?"active":""} type="button" onClick={showCoaches}><Users size={18}/> Member Assignments</button>:null}
    </nav>
@@ -523,7 +542,8 @@ export function AdminStudio(){
       </Link>
       {selectedCourse.status==="published"&&viewer?.publisher?<button className="studio-secondary" type="button" onClick={showCoaches}><Users size={17}/> Assign Coaches</button>:null}
      </div>
-     {readOnly?<div className="studio-inline-warning"><LockKeyhole size={17}/> Published curriculum is locked to preserve coach progress and certifications. New revisions will need a separate draft.</div>:null}
+     {readOnly?<div className="studio-inline-warning"><LockKeyhole size={17}/> {isLive?"This course is published. Only an Academy administrator can change or delete it.":"This course is archived and cannot be changed."}</div>:null}
+     {liveEditing?<div className="studio-inline-warning"><ShieldCheck size={17}/> This course is live. Every change you save here shows up for members right away. Deleting a lesson also removes member progress in that lesson.</div>:null}
      <div className="studio-editor-layout">
       <button className="studio-mobile-outline-toggle" type="button"
         aria-expanded={mobileOutlineOpen} aria-controls="studio-course-outline"
@@ -559,10 +579,11 @@ export function AdminStudio(){
         </form>
         <div className="studio-publish-zone">
          <div><h3>Publish curriculum</h3><p>Choose who gets course access, then publish. Active eligible memberships receive access automatically. Manual-only courses require an individual assignment.</p></div>
-         {!readOnly?<label className="studio-field studio-wide"><span>Who gets this course when published?</span><select aria-label="Publishing access group" value={courseDraft.audience} onChange={event=>setCourseDraft(x=>({...x,audience:event.target.value as Audience}))}>{Object.entries(audienceNames).map(([key,value])=><option key={key} value={key}>{value}</option>)}</select></label>:<p className="studio-muted">Access: {audienceNames[selectedCourse.audience]}</p>}
+         {!readOnly&&!isLive?<label className="studio-field studio-wide"><span>Who gets this course when published?</span><select aria-label="Publishing access group" value={courseDraft.audience} onChange={event=>setCourseDraft(x=>({...x,audience:event.target.value as Audience}))}>{Object.entries(audienceNames).map(([key,value])=><option key={key} value={key}>{value}</option>)}</select></label>:<p className="studio-muted">Access: {audienceNames[selectedCourse.audience]}</p>}
          {selectedCourse.status==="draft"&&!readOnly?<button type="button" disabled={working} className="studio-secondary" onClick={()=>void markForReview()}><ClipboardList size={17}/> Mark for Review</button>:null}
-         {viewer?.publisher&&!readOnly?<button type="button" disabled={working} className="studio-primary" onClick={()=>void publishCourse()}><ShieldCheck size={17}/> Review & Publish</button>:null}
-         {selectedCourse.status==="published"?<span className="studio-published-label"><Check size={17}/> Published and locked</span>:null}
+         {viewer?.publisher&&!readOnly&&!isLive?<button type="button" disabled={working} className="studio-primary" onClick={()=>void publishCourse()}><ShieldCheck size={17}/> Review & Publish</button>:null}
+         {selectedCourse.status==="published"?<span className="studio-published-label"><Check size={17}/> {liveEditing?"Published. Live to members":"Published and locked"}</span>:null}
+         {viewer?.publisher?<button type="button" disabled={working} className="studio-secondary studio-danger" onClick={()=>void deleteCourse()}><Trash2 size={17}/> Delete Course</button>:null}
          {!viewer?.publisher&&!readOnly?<span className="studio-muted">Only Academy administrators can publish and enroll coaches.</span>:null}
         </div>
        </section>:null}

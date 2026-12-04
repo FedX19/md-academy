@@ -159,3 +159,4 @@
  .studio-topbar .studio-mobile-return{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:7px 9px;border:1px solid #45464d;border-radius:9px;color:#ffa36e;text-decoration:none;font-size:11px;font-weight:800}
  .studio-topbar .studio-mobile-return:focus-visible{outline:2px solid #f66921;outline-offset:2px}
 }
+.studio-secondary.studio-danger{color:#ef9c95;border-color:#6b3a37}.studio-secondary.studio-danger:hover:not(:disabled){background:#462423;border-color:#ef9c95}

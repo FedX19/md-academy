@@ -68,9 +68,9 @@ export async function DELETE(request: Request) {
     return fail("Invalid curriculum item.", 400);
   }
   const table = body.kind === "module" ? "academy_modules" : "academy_lessons";
-  // Row-level security only permits deleting content from draft/review courses.
+  // Row-level security permits this on draft/review courses, and on published courses for administrators.
   const { data, error } = await user.client.from(table).delete().eq("id", body.id).select("id").maybeSingle();
-  if (error) return fail("Unable to remove curriculum item. Published courses cannot be edited.", 409);
+  if (error) return fail("Unable to remove curriculum item.", 409);
   return data ? Response.json({ deleted: true }, { headers: privateHeaders })
-    : fail("Item unavailable or course is already published.", 404);
+    : fail("Item unavailable, or this published course can only be changed by an administrator.", 404);
 }

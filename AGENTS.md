@@ -25,4 +25,4 @@
 - Keep `app/api/academy/admin/` server authorization and Supabase RLS intact. Never expose correct quiz answers to learners.
 - Admin features use authenticated private API calls, no service-role key in the browser.
 - Public repository: never commit real course manuscripts, trainer videos, learner identities or bot credentials.
-- Course status `published` is read-only until audited revision/versioning exists.
+- Owner decision 2026-12-04: Academy administrators (`academy_can_publish`) edit a `published` course in place and can delete a course (not one with issued certificates). Staff editors still cannot change a published course. Enforced by RLS in UniteHQ migration `20261204190000_academy_admin_live_course_editing.sql`.
