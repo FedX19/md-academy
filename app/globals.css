@@ -368,14 +368,14 @@ html,body{overflow-x:hidden;overflow-y:auto}
 }
 
 
-/* Approved MD Academy app icon in desktop/mobile classroom headers and entry. */
+/* In-page MD Academy logo is the transparent mark (md-academy-logo.svg), not the boxed
+   home-screen icon, so no black square shows on the page. One logo per screen: the
+   sidebar on desktop, the header on phones. */
 .academy-entry-logo-wrap { width:min(55vw,220px); max-width:220px; }
-.academy-entry-logo { aspect-ratio:1/1; }
-.sidebar img { width:136px; height:136px; }
-.academy-desktop-header-icon { display:block; width:38px; height:38px; flex:none; margin-right:10px; }
-.topbar .academy-mobile-brand img { width:48px; height:48px; max-width:48px; }
+.academy-entry-logo { aspect-ratio:394/325; }
+.sidebar img { width:150px; height:auto; aspect-ratio:394/325; object-fit:contain; margin:10px auto 4px; }
+.topbar .academy-mobile-brand img { width:auto; height:40px; max-width:64px; object-fit:contain; }
 @media(max-width:760px) {
-  .topbar .academy-desktop-header-icon { display:none; }
   .topbar .academy-mobile-brand { min-width:52px; max-width:64px; }
   .academy-entry-logo-wrap { width:min(58vw,210px); }
 }

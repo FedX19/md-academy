@@ -11,10 +11,10 @@ export function EntranceScreen({ configured }: EntranceScreenProps) {
         <div className="academy-entry-logo-wrap">
           <Image
             className="academy-entry-logo"
-            src="/brand/md-academy-app-icon.svg"
+            src="/brand/md-academy-logo.svg"
             alt="MD Academy"
-            width={512}
-            height={512}
+            width={394}
+            height={325}
             priority
           />
         </div>

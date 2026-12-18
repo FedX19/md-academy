@@ -142,13 +142,11 @@
 }
 
 
-/* Approved app icon for Admin Studio headers and permissions loader. */
-.studio-brand img { width:136px; height:136px; }
-.academy-studio-header-icon { display:block; width:36px; height:36px; flex:none; }
-.studio-gate > img { display:block; width:128px; height:128px; object-fit:contain; }
+/* Transparent in-page logo; one logo per screen (sidebar on desktop, header on phones). */
+.studio-brand img { width:150px; height:auto; aspect-ratio:394/325; object-fit:contain; }
+.studio-gate > img { display:block; width:155px; height:auto; aspect-ratio:394/325; object-fit:contain; }
 @media(max-width:850px) {
-  .studio-topbar > .academy-studio-header-icon { display:none; }
-  .studio-topbar .studio-mobile-brand img { width:48px; height:48px; max-width:48px; object-fit:contain; }
+  .studio-topbar .studio-mobile-brand img { width:auto; height:40px; max-width:64px; object-fit:contain; }
 }
 
 /* Return to UniteHQ is always available, independently of Academy sign-in. */
